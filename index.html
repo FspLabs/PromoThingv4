@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FRUITSTANDPRODUCTIONS - PROMO V3</title>
+    <style>
+        /* === CORE CSS VARIABLES & AESTHETICS === */
+        :root {
+            --bg-deep: #0a0208;
+            --rose-glow: #ff3344;
+            --rose-dim: #8a1a24;
+            --text-white: #fffcfc;
+            --box-shadow: 0 0 15px var(--rose-glow), inset 0 0 10px var(--rose-glow);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; touch-action: manipulation; font-family: 'Courier New', monospace; }
+        
+        body { 
+            background-color: var(--bg-deep); 
+            background-image: radial-gradient(circle at center, #1a0514 0%, var(--bg-deep) 100%);
+            color: var(--text-white); 
+            overflow: hidden; 
+            display: flex; 
+            justify-content: center; 
+            height: 100vh; 
+            width: 100vw; 
+            transition: background-color 0.1s;
+        }
+
+        /* SYSTEM OVERRIDE STATES (The "Instant Pivot") */
+        body.system-override {
+            --rose-glow: #ff0000; /* Shifts to aggressive red */
+            --bg-deep: #220000;
+            animation: fatal-glitch 0.1s infinite;
+        }
+
+        /* === START SCREEN === */
+        #start-screen { 
+            position: absolute; inset: 0; 
+            background: var(--bg-deep); 
+            display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; 
+            z-index: 100; text-align: center; 
+        }
+        
+        .logo-ring {
+            width: 150px; height: 150px;
+            border: 4px solid var(--rose-glow);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 4rem; margin-bottom: 20px;
+            box-shadow: 0 0 30px var(--rose-glow);
+            animation: pulse-ring 2s infinite;
+        }
+
+        .marquee { 
+            font-size: 1.2rem; color: var(--rose-glow); 
+            text-shadow: 0 0 10px var(--rose-glow); 
+            letter-spacing: 4px; margin-bottom: 40px; 
+        }
+
+        /* === MAIN GAME CONTAINER === */
+        #game-container { 
+            width: 100%; max-width: 450px; 
+            display: flex; flex-direction: column; 
+            padding: 20px; position: relative; 
+        }
+        
+        .promo-header { text-align: center; margin-bottom: 20px; }
+        .promo-header h1 { font-size: 0.8rem; color: var(--rose-glow); letter-spacing: 5px; opacity: 0.8; }
+
+        .machine { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        
+        .casino-border { 
+            padding: 15px; background: #000; 
+            border: 3px solid var(--rose-glow); 
+            border-radius: 20px; 
+            box-shadow: var(--box-shadow); 
+        }
+
+        .reels-container { display: flex; gap: 12px; background: #050505; padding: 15px; border-radius: 10px; }
+        
+        .reel { 
+            width: 85px; height: 120px; 
+            background: linear-gradient(to bottom, #111, #000, #111);
+            border: 1px solid #2a0a0d; 
+            display: flex; justify-content: center; align-items: center; 
+            font-size: 3.8rem; border-radius: 5px;
+        }
+
+        .hud { display: flex; justify-content: space-between; margin: 20px 0; color: var(--rose-glow); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px; }
+        
+        /* === BUTTONS (Faceplate Vibe) === */
+        .btn-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        
+        .btn { 
+            background: transparent; 
+            border: 2px solid var(--rose-glow); 
+            color: var(--rose-glow); 
+            border-radius: 4px; font-weight: bold; 
+            cursor: pointer; transition: 0.1s; 
+            text-shadow: 0 0 5px var(--rose-glow);
+        }
+        
+        .btn-spin { flex: 2; height: 65px; font-size: 1.8rem; box-shadow: 0 0 10px var(--rose-glow); }
+        .btn-bet { flex: 1; height: 65px; font-size: 0.9rem; border-color: var(--rose-dim); color: var(--rose-dim); }
+        
+        .btn:active { transform: scale(0.96); background: var(--rose-glow); color: #000; }
+
+        .footer-link { 
+            display: block; width: 100%; padding: 18px; 
+            background: transparent; border: 2px solid var(--rose-glow);
+            color: var(--rose-glow); text-align: center; text-decoration: none; 
+            font-weight: 900; border-radius: 4px; letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .footer-link:hover { background: var(--rose-glow); color: #000; box-shadow: 0 0 20px var(--rose-glow); }
+
+        /* === OVERRIDE SCREEN (The Secret Reveal Placeholder) === */
+        #override-screen { 
+            display: none; position: absolute; inset: 0; 
+            background: rgba(10, 0, 0, 0.98); 
+            z-index: 200; flex-direction: column; 
+            justify-content: center; align-items: center; 
+            text-align: center; border: 5px solid var(--rose-glow); 
+        }
+        
+        .override-text { 
+            font-size: 3rem; color: var(--rose-glow); 
+            text-shadow: 0 0 30px var(--rose-glow); 
+            letter-spacing: 5px; margin-bottom: 20px;
+            animation: text-flicker 0.05s infinite;
+        }
+        
+        .override-sub { font-size: 1rem; color: #fff; letter-spacing: 8px; font-weight: 100; }
+
+        /* === ANIMATIONS === */
+        .spinning { animation: blur 0.08s infinite; filter: blur(2px); }
+        @keyframes blur { 0% { transform: translateY(-5px); } 100% { transform: translateY(5px); } }
+        @keyframes pulse-ring { 0%, 100% { box-shadow: 0 0 10px var(--rose-glow); } 50% { box-shadow: 0 0 40px var(--rose-glow); } }
+        @keyframes fatal-glitch { 0% { transform: translate(0); filter: invert(0%); } 50% { transform: translate(-5px, 5px); filter: invert(20%); } 100% { transform: translate(5px, -5px); filter: invert(0%); } }
+        @keyframes text-flicker { 0% { opacity: 1; transform: skewX(0deg); } 50% { opacity: 0.8; transform: skewX(-10deg); } 100% { opacity: 1; transform: skewX(0deg); } }
+    </style>
+</head>
+<body>
+    
+    <div id="start-screen">
+        <div class="logo-ring">🍉</div>
+        <div class="marquee">FRUITSTANDPRODUCTIONS</div>
+        <button class="btn btn-spin" style="padding: 0 100px;" onclick="startGame()">PLAY</button>
+    </div>
+
+    <div id="game-container">
+        <div class="promo-header">
+            <h1>OFFICIAL PROMO // SESSION 01</h1>
+        </div>
+        <div class="machine">
+            <div class="casino-border">
+                <div class="reels-container">
+                    <div class="reel" id="r0">🍉</div>
+                    <div class="reel" id="r1">🍉</div>
+                    <div class="reel" id="r2">🍉</div>
+                </div>
+            </div>
+        </div>
+        <div class="hud">
+            <div>COINS: <span id="credits">100</span></div>
+            <div id="msg">SPIN FOR ACCESS</div>
+        </div>
+        <div class="btn-row">
+            <button class="btn btn-bet" id="bet-btn" onclick="cycleBet()">BET: 10</button>
+            <button class="btn btn-spin" id="spin-btn" onclick="spin()">SPIN</button>
+        </div>
+        <a href="https://linktr.ee/FruitStandProductions" target="_blank" class="footer-link">FRUITSTAND LINKTREE</a>
+    </div>
+
+    <div id="override-screen">
+        <div class="override-text">ACCESS<br>GRANTED</div>
+        <div class="override-sub">[ VISUAL PLACEHOLDER ]</div>
+        <div style="margin-top: 40px; font-size: 0.7rem; color: var(--rose-dim); letter-spacing: 2px;">CONNECTION ESTABLISHED</div>
+    </div>
+
+<script>
+    // === PROCEDURAL WEB AUDIO API SETUP (Analog Soul Vibe) ===
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Analog-style Synth Tone Generator
+    function playSynth(freq, type, duration, vol = 0.1) {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        // Lowpass filter for analog warmth
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(freq * 3, audioCtx.currentTime); 
+        filter.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + duration);
+
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // Noise Generator for Mechanical Clicks & Glitches
+    function playNoise(duration, isGlitch = false, vol = 0.1) {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1; 
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        
+        const filter = audioCtx.createBiquadFilter();
+        // Bandpass for mechanical clicks, highpass for harsh static glitch
+        filter.type = isGlitch ? 'highpass' : 'bandpass';
+        filter.frequency.value = isGlitch ? 2000 : 800;
+        if (!isGlitch) filter.Q.value = 5; // Resonant click
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+    }
+
+    // The "Instant Pivot" Siren Alarm
+    function triggerAlarm() {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        
+        // Modulate frequency for a siren effect
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.3);
+        osc.frequency.linearRampToValueAtTime(150, audioCtx.currentTime + 0.6);
+        osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.9);
+        
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.2);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.2);
+    }
+
+    // === GAME LOGIC ===
+    const symbols = [
+        { char: '🍎', weight: 30 }, { char: '🍌', weight: 25 }, 
+        { char: '🍊', weight: 20 }, { char: '🍇', weight: 15 }, 
+        { char: '🍉', weight: 12 }, { char: '👾', weight: 8 }
+    ];
+    let coins = 100; // Renamed from credits
+    let betIdx = 1; 
+    let bets = [1, 10, 50]; 
+    let isSpinning = false; 
+    let winCounter = 0; 
+
+    function startGame() { 
+        audioCtx.resume(); 
+        playSynth(200, 'sine', 0.5); 
+        document.getElementById('start-screen').style.display = 'none'; 
+    }
+    
+    function cycleBet() { 
+        if (isSpinning) return; 
+        betIdx = (betIdx + 1) % bets.length; 
+        document.getElementById('bet-btn').innerText = "BET: " + bets[betIdx]; 
+        playNoise(0.05, false, 0.2); // Mechanical click
+    }
+    
+    function getSym() { 
+        const pool = []; 
+        symbols.forEach((s, i) => { for(let j=0; j<s.weight; j++) pool.push(i); }); 
+        return pool[Math.floor(Math.random() * pool.length)]; 
+    }
+
+    // THE PIVOT EXECUTION
+    function executePivot() {
+        document.getElementById('game-container').style.display = 'none';
+        document.getElementById('override-screen').style.display = 'flex';
+        document.body.classList.add('system-override');
+        triggerAlarm();
+    }
+
+    async function spin() {
+        if (isSpinning) return; 
+        if (coins < bets[betIdx]) { coins = 100; updateUI(); return; }
+        
+        isSpinning = true; 
+        coins -= bets[betIdx]; 
+        winCounter++; 
+        updateUI(); 
+        document.getElementById('msg').innerText = "CONNECTING...";
+        
+        let results; 
+        // Forced win mechanic every 4 spins for testing/pacing
+        if (winCounter >= 4) { 
+            let winIdx = Math.floor(Math.random() * symbols.length); 
+            results = [winIdx, winIdx, winIdx]; 
+            winCounter = 0; 
+        } else { 
+            results = [getSym(), getSym(), getSym()]; 
+        }
+        
+        const reels = [document.getElementById('r0'), document.getElementById('r1'), document.getElementById('r2')];
+        reels.forEach(r => r.classList.add('spinning'));
+        
+        for (let i = 0; i < 3; i++) { 
+            await new Promise(r => setTimeout(r, 600 + i*400)); 
+            reels[i].classList.remove('spinning'); 
+            reels[i].innerText = symbols[results[i]].char; 
+            
+            // If it lands on a Glitch, play static noise, otherwise play a thick analog click
+            if (symbols[results[i]].char === '👾') {
+                playNoise(0.2, true, 0.3); 
+            } else {
+                playSynth(80 + i*40, 'square', 0.1, 0.1); 
+            }
+        }
+        
+        isSpinning = false;
+        
+        // Evaluate Win
+        if (results[0] === results[1] && results[1] === results[2]) {
+            let winAmt = (results[0] + 1) * bets[betIdx] * 10; 
+            coins += winAmt; 
+            document.getElementById('msg').innerText = "WINNER"; 
+            
+            // Check for Pivot Triggers (Melon or Glitch)
+            if (symbols[results[0]].char === '🍉' || symbols[results[0]].char === '👾') { 
+                executePivot();
+            } else {
+                // Normal win sound (Bass heavy sawtooth)
+                playSynth(100, 'sawtooth', 0.4, 0.3); 
+                setTimeout(() => playSynth(150, 'sawtooth', 0.6, 0.3), 200);
+            }
+        } else { 
+            document.getElementById('msg').innerText = "SPIN AGAIN"; 
+        }
+        updateUI();
+    }
+    
+    function updateUI() { 
+        document.getElementById('credits').innerText = coins; 
+    }
+</script>
+</body>
+</html>
+
